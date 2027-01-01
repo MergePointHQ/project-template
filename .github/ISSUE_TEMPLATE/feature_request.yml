@@ -1,0 +1,29 @@
+name: Feature request
+description: Propose an improvement for review
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: A feature proposal does not automatically approve an assignment or promise implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: Why is the change useful?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Suggested acceptance criteria
+      description: How would we know the feature is complete?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and dependencies

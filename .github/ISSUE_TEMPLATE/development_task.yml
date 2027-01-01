@@ -1,0 +1,42 @@
+name: Development task
+description: Define or request a project task for PM review
+title: "[Task]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Status: Awaiting PM review. Submitting this form is a request, not approval. The PM records approval, agreed scope, deadline, and assignee in the issue or linked task ticket."
+  - type: textarea
+    id: deliverable
+    attributes:
+      label: Proposed deliverable
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Criterion one
+        - [ ] Criterion two
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Proposed target date
+      placeholder: YYYY-MM-DD (or not yet agreed)
+    validations:
+      required: true
+  - type: input
+    id: scope
+    attributes:
+      label: Dependencies or related issue numbers
+  - type: textarea
+    id: owner
+    attributes:
+      label: Proposed contributor and availability
+      description: Use a GitHub handle and broad availability. Do not share private personal details.
+  - type: textarea
+    id: validation
+    attributes:
+      label: Testing and documentation expectations
