@@ -1,0 +1,117 @@
+name: MergePoint project template setup
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Install the reviewed template files (unchecked = preview)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: mergepoint-template-setup
+  cancel-in-progress: false
+jobs:
+  populate:
+    if: github.repository == 'MergePointHQ/project-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: ${{ inputs.apply }}
+      - name: Preview or populate the repository
+        env:
+          APPLY: ${{ inputs.apply }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          python3 - <<'MERGEPOINT_TEMPLATE'
+          import json
+          FILES = json.loads('{"README.md": "# Project template\\n\\nA standard, language-independent starting point for official MergePointHQ projects.\\n\\n> **For maintainers:** Replace the project-specific information below, choose an appropriate open-source license, configure the project team and default branch protection, and document real setup/test commands before accepting contributions.\\n\\n## Project overview\\n\\n- **Project name:** To be decided\\n- **Problem and intended users:** To be documented\\n- **Project manager:** To be assigned\\n- **Lead developer / maintainers:** To be assigned\\n- **Project status:** Planning\\n\\n## Getting started\\n\\nMaintainers should document prerequisites, configuration, how to run the project, and how to test it. Never commit private configuration or credentials.\\n\\n## Contributing\\n\\nRead [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).\\nRequest a task and obtain Project Manager approval before starting an official assignment. GitHub Issues and the approved project workspace record scope, assignee, target date and progress.\\n\\nMergePoint is a voluntary educational developer collective, not an employment offer or a promise of compensation.\\n\\n## License\\n\\nThe template does not prescribe a license for projects. Maintainers must select and document the project\'s approved open-source license before accepting external contributions. Do not assume that public visibility grants permission to reuse code.\\n\\n## Security\\n\\nFollow [SECURITY.md](SECURITY.md) to report potential security issues responsibly.\\n", "CONTRIBUTING.md": "# Contributing to MergePoint\\n\\nContributions are welcome from developers of all skill levels. Read this project\'s README, license, and code of conduct before contributing. Official project assignments use the following process.\\n\\n## 1. Request and commit to a task\\n\\n- Open or find a GitHub issue describing the task.\\n- Request assignment using the project\'s ticket system or planned `/task request` command when available. Until then, record the request in the issue or authorized project workspace.\\n- Provide the proposed deliverable, acceptance criteria, target date, dependencies and expected availability. Avoid sharing private personal information.\\n- The Project Manager accepts, declines or requests adjustments. Only after approval should the task be assigned and moved to **Ready**.\\n- Participation is voluntary; approved assignments create a good-faith commitment to the agreed scope and target date, not employment or a legal contract.\\n\\n## 2. Start development\\n\\n- Use your own branch or authorized project branch. Start from the current default branch.\\n- Name the branch by purpose and issue, e.g. `feature/issue-24-login`, `fix/issue-38-validation`, `docs/issue-12-setup`.\\n- Never push directly to a protected default branch or force-push shared branches without authorization.\\n- Keep commits focused, describe the change clearly, and include the issue number when useful.\\n- Add tests and update documentation where relevant. Follow project-specific build and style instructions.\\n\\n## 3. Keep the team informed\\n\\nUpdate the associated issue or agreed project channel with progress, next steps and blockers.\\nIf the agreed target date needs to change, request an extension from the Project Manager. If you cannot continue, release the task so another developer can pick it up.\\n\\nA Project Manager may check in and reassign a stalled or withdrawn task. Preserve useful commits and open pull requests during handoff. An authorized maintainer may clean up an abandoned branch only after checking that no unique work will be lost and obtaining any required approval. Working hours and meeting participation remain voluntary.\\n\\n## 4. Open a pull request\\n\\n- Open a draft PR for work in progress or a ready PR when the acceptance criteria are met.\\n- Link the issue (use `Closes #123` only if the PR fully resolves that issue).\\n- Describe the implementation, tests, known limitations and relevant documentation.\\n- Request review from authorized project reviewers. Address review feedback respectfully.\\n- Maintainers should require at least one independent approving review for substantive changes where GitHub\'s plan supports enforcement. The final merge is performed by an authorized maintainer after required checks pass.\\n- Never merge changes solely because of a deadline or bypass required reviews.\\n\\n## 5. Legal, safety and credit\\n\\nSubmit only material you are authorized to contribute; follow approved project licensing requirements and credit others\' work. Do not commit secrets, personal information, malicious code or unauthorized third-party material. Report concerns through SECURITY.md or the project\'s staff channels. See CODE_OF_CONDUCT.md for community standards.\\n", "CODE_OF_CONDUCT.md": "# MergePoint code of conduct\\n\\nMergePoint welcomes developers of every skill level. This code applies to official repositories, issues, pull requests, Discord project spaces and community meetings, including leadership.\\n\\n## Expected conduct\\n\\n- Be respectful, inclusive, constructive and patient. Critique code and ideas, not people.\\n- Communicate changes, blockers, scope and availability honestly. Honor agreed task commitments or request an extension or release.\\n- Respect personal boundaries and keep collaboration in appropriate shared spaces when practical. Do not pressure members to disclose personal information.\\n- Give credit, protect private information, respect repository access, and document decisions.\\n\\n## Unacceptable conduct\\n\\nHarassment, discrimination, bullying, threats, sexual harassment, grooming, explicit sexual content, doxxing, impersonation, unsolicited recruiting or spam, credential sharing, phishing, malware and unauthorized access are not permitted. Do not publicly post private messages, addresses, school details, or other identifying information without permission. Participation is voluntary; compulsory work hours, intimidation or punishment for taking breaks are not permitted.\\n\\n## Reporting\\n\\nReport community concerns privately to a MergePoint Moderator or Administrator, or use GitHub/Discord\'s reporting tools where appropriate. Do not include sensitive evidence in public issues. No one is required to disclose private personal details in order to raise a concern.\\n\\n## Enforcement\\n\\nStaff can warn, remove content, issue timeouts, or escalate serious violations to an Administrator for removal from the community. Immediate safety risks may require immediate action. Members can request review from an Administrator. Repository maintainers may restrict repository interactions where appropriate. No retaliation for good-faith reports.\\n", "SECURITY.md": "# Security policy\\n\\n## Reporting a suspected vulnerability\\n\\nDo not open a public issue containing exploit details, access tokens, credentials or private data.\\n\\nIf GitHub private vulnerability reporting is enabled for this repository, use **Security → Report a vulnerability**. Otherwise, contact an authorized project maintainer or MergePoint Administrator through an appropriate private reporting route, without sending secrets or unnecessary personal information. Maintainers should publish a verified security contact before releasing software.\\n\\nInclude a concise description, affected version or commit, safe reproduction details, potential impact, and any relevant redacted evidence. Do not test on systems or data you do not have permission to access.\\n\\n## Maintainer response\\n\\nA maintainer should acknowledge the report, assess impact, protect affected users, coordinate remediation and communicate disclosure responsibly. Avoid promises about response times until the project has established them.\\n\\n## Credential exposure\\n\\nRevoke and rotate exposed credentials immediately through the issuing service. Removing a secret from the latest commit is not sufficient: coordinate with authorized maintainers before rewriting history. Never post a real secret in an issue, pull request, log or screenshot.\\n\\n## Release support\\n\\nBefore releasing, maintainers should document supported versions and their security-maintenance policy in this file.\\n", "CHANGELOG.md": "# Changelog\\n\\nRecord notable changes for each release. Add dates and versions only when they are actually released.\\n\\n## Unreleased\\n\\n### Added\\n\\n### Changed\\n\\n### Fixed\\n\\n### Security\\n\\nMaintainers should link relevant issues or pull requests and credit contributors where appropriate.\\n", ".gitignore": "# Local credentials and machine-specific files\\n.env\\n.env.*\\n!.env.example\\n!.env.*.example\\n*.pem\\n*.key\\n*.p12\\n*.pfx\\n.DS_Store\\nThumbs.db\\n# Local logs and temporary output\\n*.log\\n*.tmp\\n# IDE-local settings\\n.idea/\\n.vscode/*\\n!.vscode/extensions.json\\n!.vscode/settings.json\\n# Maintainers: add project-specific dependency/build outputs as needed.\\n# Do not ignore dependency lockfiles merely because they are generated.\\n", ".github/PULL_REQUEST_TEMPLATE.md": "## Summary\\n\\nWhat does this change do, and why?\\n\\n## Linked GitHub issue\\n\\nRelated to #\\n(Use `Closes #123` only if this PR fully resolves that issue.)\\n\\n## Task commitment\\n\\n- PM approval reference (issue comment or approved task ID):\\n- Agreed deliverable / acceptance criteria:\\n\\n## Validation\\n\\nDescribe tests performed, instructions to reproduce, results and any known limitations.\\n\\n## Checklist\\n\\n- [ ] I followed the project\'s contribution guidelines and approved task scope.\\n- [ ] I tested the change, or explained why testing is not applicable.\\n- [ ] I updated documentation where relevant.\\n- [ ] I checked that no secrets, private data or unapproved material are included.\\n- [ ] This PR is ready for independent review, or marked draft if not ready.\\n\\n## Additional context\\n\\nInclude diagrams or screenshots only when relevant and free of private information.\\n", ".github/ISSUE_TEMPLATE/bug_report.yml": "name: Bug report\\ndescription: Report a reproducible problem\\ntitle: \\"[Bug]: \\"\\nbody:\\n  - type: markdown\\n    attributes:\\n      value: Do not include credentials, personal information or private vulnerability details. See SECURITY.md for security reports.\\n  - type: textarea\\n    id: problem\\n    attributes:\\n      label: Problem\\n      description: What went wrong?\\n    validations:\\n      required: true\\n  - type: textarea\\n    id: reproduce\\n    attributes:\\n      label: Steps to reproduce\\n      placeholder: |\\n        1.\\n        2.\\n        3.\\n    validations:\\n      required: true\\n  - type: textarea\\n    id: expected\\n    attributes:\\n      label: Expected behavior\\n    validations:\\n      required: true\\n  - type: input\\n    id: version\\n    attributes:\\n      label: Project version and environment\\n      placeholder: Version, OS, runtime (no sensitive information)\\n  - type: textarea\\n    id: evidence\\n    attributes:\\n      label: Redacted logs or additional context\\n", ".github/ISSUE_TEMPLATE/feature_request.yml": "name: Feature request\\ndescription: Propose an improvement for review\\ntitle: \\"[Feature]: \\"\\nbody:\\n  - type: markdown\\n    attributes:\\n      value: A feature proposal does not automatically approve an assignment or promise implementation.\\n  - type: textarea\\n    id: problem\\n    attributes:\\n      label: Problem or opportunity\\n      description: Why is the change useful?\\n    validations:\\n      required: true\\n  - type: textarea\\n    id: proposal\\n    attributes:\\n      label: Proposed solution\\n    validations:\\n      required: true\\n  - type: textarea\\n    id: acceptance\\n    attributes:\\n      label: Suggested acceptance criteria\\n      description: How would we know the feature is complete?\\n  - type: textarea\\n    id: alternatives\\n    attributes:\\n      label: Alternatives and dependencies\\n", ".github/ISSUE_TEMPLATE/development_task.yml": "name: Development task\\ndescription: Define or request a project task for PM review\\ntitle: \\"[Task]: \\"\\nbody:\\n  - type: markdown\\n    attributes:\\n      value: \\"Status: Awaiting PM review. Submitting this form is a request, not approval. The PM records approval, agreed scope, deadline, and assignee in the issue or linked task ticket.\\"\\n  - type: textarea\\n    id: deliverable\\n    attributes:\\n      label: Proposed deliverable\\n    validations:\\n      required: true\\n  - type: textarea\\n    id: criteria\\n    attributes:\\n      label: Acceptance criteria\\n      placeholder: |\\n        - [ ] Criterion one\\n        - [ ] Criterion two\\n    validations:\\n      required: true\\n  - type: input\\n    id: date\\n    attributes:\\n      label: Proposed target date\\n      placeholder: YYYY-MM-DD (or not yet agreed)\\n    validations:\\n      required: true\\n  - type: input\\n    id: scope\\n    attributes:\\n      label: Dependencies or related issue numbers\\n  - type: textarea\\n    id: owner\\n    attributes:\\n      label: Proposed contributor and availability\\n      description: Use a GitHub handle and broad availability. Do not share private personal details.\\n  - type: textarea\\n    id: validation\\n    attributes:\\n      label: Testing and documentation expectations\\n"}')
+          import os
+          import subprocess
+          from pathlib import Path
+          
+          def build_plan(root):
+              planned, conflicts = [], []
+              for name, desired in FILES.items():
+                  path = root / name
+                  if path.is_symlink() or any(p.is_symlink() for p in path.parents if p != root.parent):
+                      conflicts.append(name + ': symbolic link found; not touched')
+                      continue
+                  if not path.exists():
+                      planned.append((name, 'create'))
+                      continue
+                  if not path.is_file():
+                      conflicts.append(name + ': not a regular file; not touched')
+                      continue
+                  try:
+                      current = path.read_text(encoding='utf-8')
+                  except (UnicodeError, OSError):
+                      conflicts.append(name + ': cannot read safely; not touched')
+                      continue
+                  if current == desired:
+                      planned.append((name, 'unchanged'))
+                  elif name == 'README.md' and current.strip() in {
+                      '# project-template',
+                      '# project-template\nStandard project template for MergePoint development teams',
+                      '# project-template\n\nStandard project template for MergePoint development teams'
+                  }:
+                      planned.append((name, 'replace initial GitHub README'))
+                  else:
+                      conflicts.append(name + ': different existing content; not touched')
+              return planned, conflicts
+          
+          def write_plan(root, planned, conflicts):
+              if conflicts:
+                  raise RuntimeError('Apply stopped before any writes. Review existing files first.')
+              altered = []
+              for name, action in planned:
+                  if action == 'unchanged':
+                      continue
+                  path = root / name
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  path.write_text(FILES[name], encoding='utf-8')
+                  altered.append(name)
+              return altered
+          
+          def main():
+              if os.getenv('GITHUB_REPOSITORY','').lower() != 'mergepointhq/project-template':
+                  raise RuntimeError('This setup runs only in MergePointHQ/project-template.')
+              default = os.environ['DEFAULT_BRANCH']
+              if os.getenv('GITHUB_REF') != 'refs/heads/' + default:
+                  raise RuntimeError('Run the workflow from the default branch.')
+              root = Path.cwd()
+              planned, conflicts = build_plan(root)
+              print('=== MergePoint template plan ===', flush=True)
+              for name, action in planned:
+                  print(action.upper(), name, flush=True)
+              for conflict in conflicts:
+                  print('BLOCKER:', conflict, flush=True)
+              print('Preview: ' + str(len(planned)) + ' files accounted for; ' + str(len(conflicts)) + ' blockers.', flush=True)
+              if os.getenv('APPLY') != 'true':
+                  print('No repository changes made. Resolve blockers before applying.' if conflicts else 'Preview ready. No repository changes made.', flush=True)
+                  return
+              if conflicts:
+                  raise RuntimeError('Apply stopped before making any changes.')
+              # Only operate from a clean checkout, never commit unrelated files.
+              if subprocess.check_output(['git','status','--porcelain'], text=True).strip():
+                  raise RuntimeError('Checkout contains unrelated changes; stopped.')
+              paths = write_plan(root, planned, conflicts)
+              if not paths:
+                  print('SUCCESS: all template files already match; no new commit.')
+                  return
+              subprocess.run(['git','add','--']+paths, check=True)
+              subprocess.run(['git','diff','--cached','--stat'], check=True)
+              subprocess.run(['git','-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com','commit','-m','Initialize MergePoint project template'], check=True)
+              subprocess.run(['git','push','origin','HEAD:refs/heads/'+default],check=True)
+              print('SUCCESS: committed template files to the default branch.')
+          
+          if __name__ == '__main__':
+              try:
+                  main()
+              except (RuntimeError, subprocess.CalledProcessError) as e:
+                  print('ERROR:', e)
+                  raise SystemExit(1)
+          MERGEPOINT_TEMPLATE
